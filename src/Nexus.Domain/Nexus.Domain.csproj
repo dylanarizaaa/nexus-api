@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Nexus.Domain</RootNamespace>
+    <Description>Núcleo del hexágono: entidades, objetos de valor y reglas de negocio. Sin dependencias externas.</Description>
+  </PropertyGroup>
+
+</Project>

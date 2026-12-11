@@ -1,0 +1,94 @@
+# Peticiones de ejemplo (Visual Studio, Rider o la extensión REST Client de VS Code).
+@baseUrl = http://localhost:5080
+
+### Catálogo: programas, materias y profesores
+GET {{baseUrl}}/api/programs
+
+###
+GET {{baseUrl}}/api/subjects
+
+###
+GET {{baseUrl}}/api/professors
+
+### Registrar estudiante con 3 materias de profesores distintos (9 créditos)
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "firstName": "Ana",
+  "lastName": "Pérez",
+  "documentNumber": "1012345678",
+  "email": "ana.perez@example.com",
+  "creditProgramId": 1,
+  "subjectIds": [1, 3, 5]
+}
+
+### Registrar otro estudiante que comparte clases con Ana
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "firstName": "Luis",
+  "lastName": "Gómez",
+  "documentNumber": "1098765432",
+  "email": "luis.gomez@example.com",
+  "creditProgramId": 1,
+  "subjectIds": [1, 4]
+}
+
+### Regla 7: dos materias del mismo profesor -> 422 (student.same_professor)
+POST {{baseUrl}}/api/students
+Content-Type: application/json
+
+{
+  "firstName": "Sofía",
+  "lastName": "Vargas",
+  "documentNumber": "1077777777",
+  "email": "sofia.vargas@example.com",
+  "creditProgramId": 1,
+  "subjectIds": [1, 2]
+}
+
+### Regla 8: registros de todos los estudiantes (paginado, con búsqueda opcional)
+GET {{baseUrl}}/api/students?page=1&pageSize=20&search=
+
+### Detalle de un estudiante
+GET {{baseUrl}}/api/students/1
+
+### Regla 9: nombres de los compañeros por cada clase
+GET {{baseUrl}}/api/students/1/classmates
+
+### Actualizar datos del estudiante
+PUT {{baseUrl}}/api/students/2
+Content-Type: application/json
+
+{
+  "firstName": "Luis Alberto",
+  "lastName": "Gómez",
+  "documentNumber": "1098765432",
+  "email": "luis.gomez@example.com",
+  "creditProgramId": 1
+}
+
+### Reemplazar la selección de materias (máximo 3, sin repetir profesor)
+PUT {{baseUrl}}/api/students/2/subjects
+Content-Type: application/json
+
+{
+  "subjectIds": [1, 3, 7]
+}
+
+### Regla 5: inscribir una cuarta materia -> 422 (student.max_subjects_exceeded)
+POST {{baseUrl}}/api/students/2/subjects/9
+
+### Retirar una materia
+DELETE {{baseUrl}}/api/students/2/subjects/7
+
+### Inscribir una materia
+POST {{baseUrl}}/api/students/2/subjects/9
+
+### Eliminar estudiante
+DELETE {{baseUrl}}/api/students/2
+
+### Salud de la API y de la base de datos
+GET {{baseUrl}}/health

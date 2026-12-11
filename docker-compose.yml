@@ -1,0 +1,40 @@
+# Levanta MySQL (creado con los scripts de database/mysql) y la API.
+#   docker compose up --build
+#   Swagger: http://localhost:8080/swagger
+# Las contraseñas son solo para entorno local.
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: Nexus_Root_2026!
+    command: ["--character-set-server=utf8mb4", "--collation-server=utf8mb4_0900_ai_ci"]
+    ports:
+      - "3306:3306"
+    volumes:
+      - ./database/mysql/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./database/mysql/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./database/mysql/03_app_user.sql:/docker-entrypoint-initdb.d/03_app_user.sql:ro
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      # Por TCP: solo responde cuando terminó la inicialización (durante ella MySQL no escucha en red).
+      test: ["CMD-SHELL", "mysql -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD -e 'SELECT 1 FROM nexus_db.Subjects LIMIT 1' || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  api:
+    build: .
+    environment:
+      ASPNETCORE_ENVIRONMENT: Production
+      Persistence__Provider: MySql
+      Persistence__EnsureCreated: "false"
+      ConnectionStrings__Nexus: "Server=mysql;Port=3306;Database=nexus_db;User=nexus_app;Password=Nexus_App_2026!"
+      OpenApi__Enabled: "true"
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+
+volumes:
+  mysql-data:

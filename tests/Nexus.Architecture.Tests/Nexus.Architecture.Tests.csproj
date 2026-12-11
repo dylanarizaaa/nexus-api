@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Nexus.Api\Nexus.Api.csproj" />
+  </ItemGroup>
+
+</Project>
